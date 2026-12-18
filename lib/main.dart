@@ -1,29 +1,12 @@
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-
-import 'providers/favorite_provider.dart';
-import 'providers/auth_provider.dart';
-import 'providers/theme_provider.dart';
+import 'package:material_ui/material_ui.dart';
 import 'screens/home_screen.dart';
-// Untuk mencoba layar lain, aktifkan import yang dibutuhkan:
-import 'data/candi_data.dart';
-import 'screens/detail_screen.dart';
-import 'screens/profile_screen.dart';
-import 'screens/search_screen.dart';
+import 'screens/main_screen.dart';
 import 'screens/sign_in_screen.dart';
 import 'screens/sign_up_screen.dart';
+import 'utils/page_routes.dart';
 
 void main() {
-  runApp(
-    MultiProvider(
-      providers: [
-        ChangeNotifierProvider(create: (_) => FavoriteProvider()),
-        ChangeNotifierProvider(create: (_) => AuthProvider()),
-        ChangeNotifierProvider(create: (_) => ThemeProvider()),
-      ],
-      child: const MyApp(),
-    ),
-  );
+  runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
@@ -31,11 +14,8 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.watch<ThemeProvider>().isDark;
-
     return MaterialApp(
       title: 'Wisata Candi',
-      debugShowCheckedModeBanner: false,
       theme: ThemeData(
         appBarTheme: const AppBarTheme(
           iconTheme: IconThemeData(color: Colors.deepPurple),
@@ -45,16 +25,28 @@ class MyApp extends StatelessWidget {
             fontWeight: FontWeight.bold,
           ),
         ),
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.deepPurple,
-        ).copyWith(primary: Colors.deepPurple, surface: Colors.deepPurple[50]),
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple).copyWith(
+          primary: Colors.deepPurple,
+          surface: Colors.deepPurple[50],
+        ),
         useMaterial3: true,
       ),
-      darkTheme: ThemeData.dark(),
-      themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
-      // Untuk menguji materi 14: ganti dengan DetailScreen(candi: candiList[0])
-      // Materi 17: SearchScreen(). Materi 18: HomeScreen().
-      home: const HomeScreen(),
+      initialRoute: '/',
+      onGenerateRoute: (settings) {
+        final page = switch (settings.name) {
+          '/homescreen' => const HomeScreen(),
+          '/signin' => const SignInScreen(),
+          '/signup' => const SignUpScreen(),
+          _ => const MainScreen(),
+        };
+        return buildAnimatedPageRoute(
+          page,
+          settings: settings,
+          beginOffset: settings.name == '/'
+              ? Offset.zero
+              : const Offset(0, 0.06),
+        );
+      },
     );
   }
 }
